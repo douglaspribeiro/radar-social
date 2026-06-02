@@ -34,6 +34,7 @@ public class PublicationMonitoringService {
     private final PricingChangeDetectionService pricingChangeDetectionService;
     private final ProfileHistoryService profileHistoryService;
     private final WebhookIntegrationService webhookIntegrationService;
+    private final CrmIntegrationService crmIntegrationService;
 
     public PublicationMonitoringService(
             MonitoredProfileRepository profileRepository,
@@ -48,7 +49,8 @@ public class PublicationMonitoringService {
             ThreatScoreService threatScoreService,
             PricingChangeDetectionService pricingChangeDetectionService,
             ProfileHistoryService profileHistoryService,
-            WebhookIntegrationService webhookIntegrationService
+            WebhookIntegrationService webhookIntegrationService,
+            CrmIntegrationService crmIntegrationService
     ) {
         this.profileRepository = profileRepository;
         this.publicationRepository = publicationRepository;
@@ -63,6 +65,7 @@ public class PublicationMonitoringService {
         this.pricingChangeDetectionService = pricingChangeDetectionService;
         this.profileHistoryService = profileHistoryService;
         this.webhookIntegrationService = webhookIntegrationService;
+        this.crmIntegrationService = crmIntegrationService;
     }
 
     @Transactional
@@ -132,6 +135,7 @@ public class PublicationMonitoringService {
                 "title", alert.title(),
                 "message", alert.message()
         ));
+        crmIntegrationService.pushPublication(profile, publication);
         slackIntegrationService.sendPublicationAlert(publication);
         whatsAppIntegrationService.sendPublicationAlert(publication);
         launchDetectionService.evaluate(publication);
