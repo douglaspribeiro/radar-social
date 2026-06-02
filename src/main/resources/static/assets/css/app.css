@@ -279,6 +279,24 @@ h1 {
     overflow-wrap: anywhere;
 }
 
+.sparkline {
+    display: inline-grid;
+    grid-template-columns: repeat(2, 10px);
+    align-items: end;
+    gap: 4px;
+    width: 28px;
+    height: 42px;
+    margin-top: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.sparkline span {
+    display: block;
+    min-height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--accent);
+}
+
 .wizard {
     display: grid;
     gap: 16px;
