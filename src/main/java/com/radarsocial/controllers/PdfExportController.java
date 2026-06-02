@@ -1,7 +1,8 @@
 package com.radarsocial.controllers;
 
+import com.radarsocial.models.PdfExportRequest;
 import com.radarsocial.services.PdfExportService;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,11 +27,7 @@ public class PdfExportController {
 
     @PostMapping("/api/exports/pdf")
     @ResponseBody
-    public Object queue(@RequestBody PdfExportRequest request) {
-        return pdfExportService.queue(request.title(), request.logoUrl());
-    }
-
-    public record PdfExportRequest(@NotBlank String title, String logoUrl) {
+    public Object queue(@Valid @RequestBody PdfExportRequest request) {
+        return pdfExportService.queue(request);
     }
 }
-

@@ -250,6 +250,17 @@ h1 {
     font: inherit;
 }
 
+.form-grid input[type="checkbox"] {
+    min-height: auto;
+    width: auto;
+}
+
+.form-grid .check-row {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    min-height: 44px;
+}
+
 .compact-stats {
     display: grid;
     grid-template-columns: 1fr;

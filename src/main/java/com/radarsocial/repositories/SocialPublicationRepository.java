@@ -69,6 +69,36 @@ public class SocialPublicationRepository {
                 .list();
     }
 
+    public List<SocialPublication> findForExport(
+            OffsetDateTime periodStart,
+            OffsetDateTime periodEnd,
+            String profileHandle,
+            String contentType,
+            int limit
+    ) {
+        return jdbcClient.sql("""
+                        select p.* from social_publications p
+                        join monitored_profiles mp on mp.id = p.profile_id
+                        where (:periodStart is null or p.published_at >= :periodStart)
+                          and (:periodEnd is null or p.published_at <= :periodEnd)
+                          and (:profileHandle is null or lower(mp.handle) = lower(:profileHandle))
+                          and (:contentType is null or p.publication_type = :contentType)
+                        order by p.published_at desc, p.captured_at desc
+                        limit :limit
+                        """)
+                .param("periodStart", periodStart)
+                .param("periodEnd", periodEnd)
+                .param("profileHandle", blankToNull(profileHandle))
+                .param("contentType", blankToNull(contentType))
+                .param("limit", limit)
+                .query(this::map)
+                .list();
+    }
+
+    private String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
     private SocialPublication map(ResultSet rs, int rowNum) throws SQLException {
         return new SocialPublication(
                 rs.getLong("id"),
