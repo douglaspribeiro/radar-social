@@ -226,6 +226,48 @@ h1 {
     overflow-wrap: anywhere;
 }
 
+.form-grid {
+    display: grid;
+    gap: 12px;
+}
+
+.form-grid label {
+    display: grid;
+    gap: 6px;
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.form-grid input,
+.form-grid select {
+    min-height: 44px;
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--text);
+    padding: 10px 12px;
+    font: inherit;
+}
+
+.compact-stats {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 0;
+}
+
+.compact-stats dt {
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.compact-stats dd {
+    margin: 3px 0 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
 .wizard {
     display: grid;
     gap: 16px;
@@ -273,6 +315,19 @@ h1 {
     .upsell-banner {
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
+    }
+
+    .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: end;
+    }
+
+    .form-grid .button {
+        width: fit-content;
+    }
+
+    .compact-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .steps {
