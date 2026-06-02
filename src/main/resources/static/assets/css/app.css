@@ -226,6 +226,28 @@ h1 {
     overflow-wrap: anywhere;
 }
 
+.wizard {
+    display: grid;
+    gap: 16px;
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style-position: inside;
+}
+
+.steps li {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    padding: 12px;
+    font-weight: 700;
+}
+
 @media (min-width: 720px) {
     .shell {
         padding: 56px 32px;
@@ -251,5 +273,9 @@ h1 {
     .upsell-banner {
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
+    }
+
+    .steps {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 }
