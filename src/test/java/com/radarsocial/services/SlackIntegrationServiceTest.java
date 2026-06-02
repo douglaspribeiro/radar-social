@@ -1,5 +1,6 @@
 package com.radarsocial.services;
 
+import com.radarsocial.models.AlertFrequency;
 import com.radarsocial.models.IntentTag;
 import com.radarsocial.models.PublicationType;
 import com.radarsocial.models.SlackInstallRequest;
@@ -32,7 +33,8 @@ class SlackIntegrationServiceTest {
                 "Radar Team",
                 "C1",
                 "competitors",
-                "local://slack"
+                "local://slack",
+                AlertFrequency.DIGEST
         ));
 
         var message = formatter.format(new SocialPublication(
@@ -50,7 +52,7 @@ class SlackIntegrationServiceTest {
         ));
 
         assertThat(installation.channelName()).isEqualTo("competitors");
+        assertThat(installation.alertFrequency()).isEqualTo(AlertFrequency.DIGEST);
         assertThat(message).contains("blocks").contains("Abrir contexto");
     }
 }
-

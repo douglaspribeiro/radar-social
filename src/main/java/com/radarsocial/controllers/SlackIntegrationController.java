@@ -1,7 +1,10 @@
 package com.radarsocial.controllers;
 
+import com.radarsocial.models.AlertFrequency;
 import com.radarsocial.models.SlackInstallRequest;
+import com.radarsocial.models.WhatsAppConfigRequest;
 import com.radarsocial.services.SlackIntegrationService;
+import com.radarsocial.services.WhatsAppIntegrationService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,14 +17,21 @@ import org.springframework.web.bind.annotation.ResponseBody;
 public class SlackIntegrationController {
 
     private final SlackIntegrationService slackIntegrationService;
+    private final WhatsAppIntegrationService whatsAppIntegrationService;
 
-    public SlackIntegrationController(SlackIntegrationService slackIntegrationService) {
+    public SlackIntegrationController(
+            SlackIntegrationService slackIntegrationService,
+            WhatsAppIntegrationService whatsAppIntegrationService
+    ) {
         this.slackIntegrationService = slackIntegrationService;
+        this.whatsAppIntegrationService = whatsAppIntegrationService;
     }
 
     @GetMapping("/integrations/slack")
     public String slack(Model model) {
         model.addAttribute("installation", slackIntegrationService.installation());
+        model.addAttribute("whatsapp", whatsAppIntegrationService.configuration());
+        model.addAttribute("frequencies", AlertFrequency.values());
         model.addAttribute("oauthUrl", slackIntegrationService.oauthUrl());
         return "integrations/slack";
     }
@@ -36,5 +46,10 @@ public class SlackIntegrationController {
     public Object install(@Valid @RequestBody SlackInstallRequest request) {
         return slackIntegrationService.install(request);
     }
-}
 
+    @PostMapping("/api/integrations/whatsapp")
+    @ResponseBody
+    public Object whatsapp(@Valid @RequestBody WhatsAppConfigRequest request) {
+        return whatsAppIntegrationService.configure(request);
+    }
+}

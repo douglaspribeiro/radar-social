@@ -1,6 +1,7 @@
 package com.radarsocial.repositories;
 
 import com.radarsocial.models.SlackInstallation;
+import com.radarsocial.models.AlertFrequency;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -28,12 +29,12 @@ public class SlackIntegrationRepository {
         jdbcClient.sql("""
                         merge into slack_installations (
                             account_id, workspace_id, workspace_name, channel_id,
-                            channel_name, webhook_url, enabled_events
+                            channel_name, webhook_url, enabled_events, alert_frequency
                         )
                         key(account_id)
                         values (
                             :accountId, :workspaceId, :workspaceName, :channelId,
-                            :channelName, :webhookUrl, :enabledEvents
+                            :channelName, :webhookUrl, :enabledEvents, :alertFrequency
                         )
                         """)
                 .param("accountId", installation.accountId())
@@ -43,6 +44,7 @@ public class SlackIntegrationRepository {
                 .param("channelName", installation.channelName())
                 .param("webhookUrl", installation.webhookUrl())
                 .param("enabledEvents", installation.enabledEvents())
+                .param("alertFrequency", installation.alertFrequency().name())
                 .update();
         return find(installation.accountId()).orElseThrow();
     }
@@ -66,8 +68,8 @@ public class SlackIntegrationRepository {
                 rs.getString("channel_id"),
                 rs.getString("channel_name"),
                 rs.getString("webhook_url"),
-                rs.getBoolean("enabled_events")
+                rs.getBoolean("enabled_events"),
+                AlertFrequency.valueOf(rs.getString("alert_frequency"))
         );
     }
 }
-

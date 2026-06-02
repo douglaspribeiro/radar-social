@@ -1,5 +1,6 @@
 package com.radarsocial.services;
 
+import com.radarsocial.models.AlertFrequency;
 import com.radarsocial.models.SlackInstallRequest;
 import com.radarsocial.models.SlackInstallation;
 import com.radarsocial.models.SocialPublication;
@@ -39,7 +40,8 @@ public class SlackIntegrationService {
                 request.channelId(),
                 request.channelName(),
                 request.webhookUrl(),
-                true
+                true,
+                request.alertFrequency() == null ? AlertFrequency.REALTIME : request.alertFrequency()
         ));
     }
 
@@ -53,6 +55,10 @@ public class SlackIntegrationService {
             return;
         }
         String status = "queued";
+        if (installation.alertFrequency() == AlertFrequency.DIGEST) {
+            repository.recordDelivery(DEFAULT_ACCOUNT_ID, publication.id(), "queued_digest");
+            return;
+        }
         if (installation.webhookUrl().startsWith("https://hooks.slack.com/")) {
             restClient.post()
                     .uri(installation.webhookUrl())
@@ -65,4 +71,3 @@ public class SlackIntegrationService {
         repository.recordDelivery(DEFAULT_ACCOUNT_ID, publication.id(), status);
     }
 }
-

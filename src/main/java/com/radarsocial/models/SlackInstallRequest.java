@@ -7,7 +7,7 @@ public record SlackInstallRequest(
         @NotBlank String workspaceName,
         @NotBlank String channelId,
         @NotBlank String channelName,
-        @NotBlank String webhookUrl
+        @NotBlank String webhookUrl,
+        AlertFrequency alertFrequency
 ) {
 }
-

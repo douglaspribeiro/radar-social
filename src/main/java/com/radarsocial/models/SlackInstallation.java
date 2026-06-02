@@ -7,7 +7,7 @@ public record SlackInstallation(
         String channelId,
         String channelName,
         String webhookUrl,
-        boolean enabledEvents
+        boolean enabledEvents,
+        AlertFrequency alertFrequency
 ) {
 }
-
