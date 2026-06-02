@@ -181,6 +181,27 @@ h1 {
     background: var(--surface);
 }
 
+.upsell-banner {
+    display: grid;
+    gap: 14px;
+    margin-top: 16px;
+    border: 1px solid #f1c56d;
+    border-radius: 8px;
+    background: #fff8e8;
+    padding: 16px;
+}
+
+.upsell-banner strong,
+.upsell-banner p {
+    margin: 0;
+}
+
+.upsell-banner p {
+    margin-top: 6px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
 @media (min-width: 720px) {
     .shell {
         padding: 56px 32px;
@@ -201,5 +222,10 @@ h1 {
     .feed-item {
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: start;
+    }
+
+    .upsell-banner {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
     }
 }

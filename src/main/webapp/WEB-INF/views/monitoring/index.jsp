@@ -27,6 +27,16 @@
         </article>
     </section>
 
+    <c:if test="${profileQuota.nearLimit()}">
+        <section class="upsell-banner" aria-label="Limite do plano">
+            <div>
+                <strong>Plano freemium: <c:out value="${profileQuota.used()}"/> de <c:out value="${profileQuota.limit()}"/> perfis</strong>
+                <p>Faca upgrade para continuar adicionando concorrentes e manter historico ampliado.</p>
+            </div>
+            <a class="button button-primary" href="${profileQuota.checkoutUrl()}">Upgrade</a>
+        </section>
+    </c:if>
+
     <section class="feed" aria-label="Publicacoes recentes">
         <c:choose>
             <c:when test="${empty publications}">
@@ -49,4 +59,3 @@
 </main>
 </body>
 </html>
-

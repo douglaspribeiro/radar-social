@@ -56,6 +56,12 @@ public class MonitoredProfileRepository {
                 .list();
     }
 
+    public int countActiveProfiles() {
+        return jdbcClient.sql("select count(*) from monitored_profiles where active = true")
+                .query(Integer.class)
+                .single();
+    }
+
     private MonitoredProfile map(ResultSet rs, int rowNum) throws SQLException {
         return new MonitoredProfile(
                 rs.getLong("id"),

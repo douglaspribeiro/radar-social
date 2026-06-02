@@ -24,23 +24,29 @@ public class PublicationMonitoringService {
     private final SocialPublicationRepository publicationRepository;
     private final PublicationAlertRepository alertRepository;
     private final PublicationSummaryService summaryService;
+    private final QuotaService quotaService;
 
     public PublicationMonitoringService(
             MonitoredProfileRepository profileRepository,
             SocialPublicationRepository publicationRepository,
             PublicationAlertRepository alertRepository,
-            PublicationSummaryService summaryService
+            PublicationSummaryService summaryService,
+            QuotaService quotaService
     ) {
         this.profileRepository = profileRepository;
         this.publicationRepository = publicationRepository;
         this.alertRepository = alertRepository;
         this.summaryService = summaryService;
+        this.quotaService = quotaService;
     }
 
     @Transactional
     public MonitoredProfile connectProfile(MonitoredProfileRequest request) {
         return profileRepository.findByHandleAndNetwork(request.handle(), request.network())
-                .orElseGet(() -> profileRepository.save(request.displayName(), request.handle(), request.network()));
+                .orElseGet(() -> {
+                    quotaService.ensureProfileQuotaAvailable();
+                    return profileRepository.save(request.displayName(), request.handle(), request.network());
+                });
     }
 
     @Transactional
@@ -93,4 +99,3 @@ public class PublicationMonitoringService {
         return new PublicationIngestionResult(true, publication, alert);
     }
 }
-
