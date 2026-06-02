@@ -61,10 +61,14 @@ public class WeeklyReportService {
 
         var publications = publicationRepository.findRecent(50);
         var alerts = alertRepository.findRecent(50);
+        int alertedPublications = (int) alerts.stream()
+                .mapToLong(com.radarsocial.models.PublicationAlert::publicationId)
+                .distinct()
+                .count();
         OffsetDateTime periodEnd = OffsetDateTime.now();
         OffsetDateTime periodStart = periodEnd.minusDays(7);
         String subject = "RadarSocial: resumo executivo semanal";
-        String html = template.render(preference, publications, alerts.size());
+        String html = template.render(preference, publications, alertedPublications);
 
         WeeklyReport report = weeklyReportRepository.save(new WeeklyReport(
                 0,
@@ -74,7 +78,7 @@ public class WeeklyReportService {
                 subject,
                 html,
                 publications.size(),
-                alerts.size()
+                alertedPublications
         ));
 
         EmailSendResult result = emailProvider.send(new EmailMessage(preference.email(), subject, html));
@@ -100,4 +104,3 @@ public class WeeklyReportService {
                 && now.toLocalTime().getHour() == preference.sendTime().getHour();
     }
 }
-

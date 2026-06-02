@@ -1,6 +1,7 @@
 package com.radarsocial.services;
 
 import com.radarsocial.models.AlertFrequency;
+import com.radarsocial.models.PricingChangeEvent;
 import com.radarsocial.models.SocialPublication;
 import com.radarsocial.models.WhatsAppConfigRequest;
 import com.radarsocial.models.WhatsAppConfiguration;
@@ -60,10 +61,49 @@ public class WhatsAppIntegrationService {
         repository.recordDelivery(DEFAULT_ACCOUNT_ID, publication.id(), status);
     }
 
+    public void sendPricingAlert(SocialPublication publication, PricingChangeEvent event) {
+        WhatsAppConfiguration configuration = configuration();
+        if (configuration == null || !configuration.enabled()) {
+            return;
+        }
+        String status = "queued_pricing";
+        if (configuration.alertFrequency() == AlertFrequency.DIGEST) {
+            repository.recordDelivery(DEFAULT_ACCOUNT_ID, publication.id(), "queued_pricing_digest");
+            return;
+        }
+        if (configuration.accessToken().startsWith("EAA")) {
+            restClient.post()
+                    .uri("https://graph.facebook.com/v19.0/{phoneNumberId}/messages", configuration.phoneNumberId())
+                    .header("Authorization", "Bearer " + configuration.accessToken())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(pricingPayload(configuration, publication, event))
+                    .retrieve()
+                    .toBodilessEntity();
+            status = "sent_pricing";
+        }
+        repository.recordDelivery(DEFAULT_ACCOUNT_ID, publication.id(), status);
+    }
+
     String payload(WhatsAppConfiguration configuration, SocialPublication publication) {
         String text = "RadarSocial: " + publication.intentTag()
                 + " detectado. " + publication.summary()
                 + " Abrir painel: http://localhost:8080/monitoring";
+        return """
+                {
+                  "messaging_product": "whatsapp",
+                  "to": "%s",
+                  "type": "text",
+                  "text": {"preview_url": true, "body": "%s"}
+                }
+                """.formatted(configuration.recipientPhone(), escape(text));
+    }
+
+    String pricingPayload(WhatsAppConfiguration configuration, SocialPublication publication, PricingChangeEvent event) {
+        String text = "RadarSocial pricing critico: " + event.signalType()
+                + " em " + event.severity()
+                + ". Termo: " + event.matchedTerm()
+                + ". " + event.context()
+                + " Abrir: http://localhost:8080/monitoring#publication-" + publication.id();
         return """
                 {
                   "messaging_product": "whatsapp",

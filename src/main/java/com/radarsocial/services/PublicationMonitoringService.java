@@ -30,6 +30,7 @@ public class PublicationMonitoringService {
     private final BusinessDirectionService businessDirectionService;
     private final WhatsAppIntegrationService whatsAppIntegrationService;
     private final ThreatScoreService threatScoreService;
+    private final PricingChangeDetectionService pricingChangeDetectionService;
 
     public PublicationMonitoringService(
             MonitoredProfileRepository profileRepository,
@@ -41,7 +42,8 @@ public class PublicationMonitoringService {
             LaunchDetectionService launchDetectionService,
             BusinessDirectionService businessDirectionService,
             WhatsAppIntegrationService whatsAppIntegrationService,
-            ThreatScoreService threatScoreService
+            ThreatScoreService threatScoreService,
+            PricingChangeDetectionService pricingChangeDetectionService
     ) {
         this.profileRepository = profileRepository;
         this.publicationRepository = publicationRepository;
@@ -53,6 +55,7 @@ public class PublicationMonitoringService {
         this.businessDirectionService = businessDirectionService;
         this.whatsAppIntegrationService = whatsAppIntegrationService;
         this.threatScoreService = threatScoreService;
+        this.pricingChangeDetectionService = pricingChangeDetectionService;
     }
 
     @Transactional
@@ -116,6 +119,7 @@ public class PublicationMonitoringService {
         launchDetectionService.evaluate(publication);
         businessDirectionService.evaluate(publication);
         threatScoreService.recalculateProfile(profile.id());
+        pricingChangeDetectionService.evaluate(publication, profile);
         return new PublicationIngestionResult(true, publication, alert);
     }
 }

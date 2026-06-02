@@ -44,6 +44,31 @@ class PublicationMonitoringServiceTest {
     }
 
     @Test
+    void createsPricingAlertsForOfferSignals() {
+        NewPublicationRequest request = new NewPublicationRequest(
+                "pricing-brand",
+                SocialNetwork.INSTAGRAM,
+                "pricing-001",
+                PublicationType.POST,
+                "Novo plano com 30% de desconto e cupom BLACK",
+                null,
+                "{\"bio\":\"new price available\"}",
+                null
+        );
+
+        var result = service.ingest(request);
+
+        assertThat(result.created()).isTrue();
+        assertThat(service.recentAlerts())
+                .anyMatch(alert -> alert.publicationId() == result.publication().id()
+                        && alert.title().contains("pricing")
+                        && alert.message().contains("Link: http://localhost:8080/monitoring#publication-"));
+        assertThat(service.recentAlerts())
+                .anyMatch(alert -> alert.publicationId() == result.publication().id()
+                        && alert.channel().name().equals("WHATSAPP"));
+    }
+
+    @Test
     void ignoresDuplicatePublication() {
         NewPublicationRequest request = new NewPublicationRequest(
                 "duplicado",
