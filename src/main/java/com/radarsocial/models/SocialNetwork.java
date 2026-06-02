@@ -5,6 +5,6 @@ public enum SocialNetwork {
     TIKTOK,
     LINKEDIN,
     X,
-    FACEBOOK
+    FACEBOOK,
+    GOOGLE
 }
-
