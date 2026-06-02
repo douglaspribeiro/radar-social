@@ -1,6 +1,7 @@
 package com.radarsocial.controllers;
 
 import com.radarsocial.models.NewCommentRequest;
+import com.radarsocial.models.SentimentAlertPreferenceRequest;
 import com.radarsocial.services.CommentDemandService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -25,6 +26,10 @@ public class CommentDemandController {
         model.addAttribute("ranking", commentDemandService.ranking());
         model.addAttribute("sentimentDistribution", commentDemandService.sentimentDistribution());
         model.addAttribute("negativeThemes", commentDemandService.negativeThemes());
+        model.addAttribute("sentimentTrend", commentDemandService.sentimentTrend());
+        model.addAttribute("sentimentHighlights", commentDemandService.weeklyHighlights());
+        model.addAttribute("sentimentAlerts", commentDemandService.sentimentAlerts());
+        model.addAttribute("sentimentPreference", commentDemandService.sentimentPreference());
         return "comments/demand";
     }
 
@@ -32,5 +37,11 @@ public class CommentDemandController {
     @ResponseBody
     public Object ingest(@Valid @RequestBody NewCommentRequest request) {
         return commentDemandService.ingest(request);
+    }
+
+    @PostMapping("/api/comments/sentiment-preference")
+    @ResponseBody
+    public Object updateSentimentPreference(@Valid @RequestBody SentimentAlertPreferenceRequest request) {
+        return commentDemandService.updateSentimentPreference(request);
     }
 }

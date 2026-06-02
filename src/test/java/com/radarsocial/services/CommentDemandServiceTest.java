@@ -4,6 +4,7 @@ import com.radarsocial.models.CommentCategory;
 import com.radarsocial.models.NewCommentRequest;
 import com.radarsocial.models.NewPublicationRequest;
 import com.radarsocial.models.PublicationType;
+import com.radarsocial.models.SentimentAlertPreferenceRequest;
 import com.radarsocial.models.SocialNetwork;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -76,11 +77,55 @@ class CommentDemandServiceTest {
 
         assertThat(commentDemandService.negativeThemes()).extracting("theme").contains("entrega");
         assertThat(commentDemandService.sentimentDistribution()).extracting("profileHandle").contains("sentiment-brand");
+        assertThat(commentDemandService.sentimentTrend()).extracting("profileHandle").contains("sentiment-brand");
+        assertThat(commentDemandService.weeklyHighlights()).extracting("authorHandle").contains("critic", "customer");
+    }
+
+    @Test
+    void createsAlertWhenNegativeSentimentPassesConfiguredThreshold() throws InterruptedException {
+        var publication = publicationMonitoringService.ingest(new NewPublicationRequest(
+                "negative-brand",
+                SocialNetwork.INSTAGRAM,
+                "negative-post",
+                PublicationType.POST,
+                "Post com comentarios",
+                null,
+                null,
+                null
+        )).publication();
+        commentDemandService.updateSentimentPreference(new SentimentAlertPreferenceRequest(50, true));
+
+        commentDemandService.ingest(new NewCommentRequest(
+                publication.id(),
+                "critic-one",
+                "Produto com defeito e suporte ruim"
+        ));
+        commentDemandService.ingest(new NewCommentRequest(
+                publication.id(),
+                "critic-two",
+                "Entrega com atraso e atendimento pessimo"
+        ));
+
+        awaitSentimentAlert();
+
+        assertThat(commentDemandService.sentimentAlerts())
+                .anyMatch(alert -> alert.negativePercent() >= 50
+                        && alert.thresholdPercent() == 50
+                        && alert.totalComments() >= 2);
     }
 
     private void awaitSentimentProcessing() throws InterruptedException {
         for (int attempt = 0; attempt < 20; attempt++) {
             if (!commentDemandService.negativeThemes().isEmpty()) {
+                return;
+            }
+            Thread.sleep(100);
+        }
+    }
+
+    private void awaitSentimentAlert() throws InterruptedException {
+        for (int attempt = 0; attempt < 20; attempt++) {
+            if (!commentDemandService.sentimentAlerts().isEmpty()) {
                 return;
             }
             Thread.sleep(100);

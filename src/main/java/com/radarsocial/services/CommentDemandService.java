@@ -4,7 +4,12 @@ import com.radarsocial.models.CommentCategory;
 import com.radarsocial.models.DemandRankingItem;
 import com.radarsocial.models.NewCommentRequest;
 import com.radarsocial.models.NegativeThemeInsight;
+import com.radarsocial.models.SentimentAlert;
+import com.radarsocial.models.SentimentAlertPreference;
+import com.radarsocial.models.SentimentAlertPreferenceRequest;
 import com.radarsocial.models.SentimentDistributionItem;
+import com.radarsocial.models.SentimentHighlight;
+import com.radarsocial.models.SentimentTrendPoint;
 import com.radarsocial.models.SocialComment;
 import com.radarsocial.repositories.SocialCommentRepository;
 import org.springframework.stereotype.Service;
@@ -47,6 +52,30 @@ public class CommentDemandService {
 
     public List<NegativeThemeInsight> negativeThemes() {
         return repository.negativeThemes(30, 12);
+    }
+
+    public List<SentimentTrendPoint> sentimentTrend() {
+        return repository.sentimentTrend(30);
+    }
+
+    public List<SentimentHighlight> weeklyHighlights() {
+        return repository.weeklyHighlights(12);
+    }
+
+    public List<SentimentAlert> sentimentAlerts() {
+        return repository.recentSentimentAlerts(20);
+    }
+
+    public SentimentAlertPreference sentimentPreference() {
+        return repository.preference(QuotaService.DEFAULT_ACCOUNT_ID);
+    }
+
+    public SentimentAlertPreference updateSentimentPreference(SentimentAlertPreferenceRequest request) {
+        return repository.savePreference(
+                QuotaService.DEFAULT_ACCOUNT_ID,
+                request.negativeThresholdPercent(),
+                request.enabled()
+        );
     }
 
     CommentCategory classify(String normalized) {

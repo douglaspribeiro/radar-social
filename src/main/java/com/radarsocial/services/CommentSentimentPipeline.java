@@ -14,9 +14,11 @@ import java.util.Locale;
 public class CommentSentimentPipeline {
 
     private final SocialCommentRepository repository;
+    private final SentimentAlertService sentimentAlertService;
 
-    public CommentSentimentPipeline(SocialCommentRepository repository) {
+    public CommentSentimentPipeline(SocialCommentRepository repository, SentimentAlertService sentimentAlertService) {
         this.repository = repository;
+        this.sentimentAlertService = sentimentAlertService;
     }
 
     @Async
@@ -28,13 +30,15 @@ public class CommentSentimentPipeline {
         SocialComment comment = repository.findById(commentId)
                 .orElseThrow(() -> new IllegalArgumentException("Comentario nao encontrado"));
         SentimentResult result = classify(comment.text());
-        return repository.updateSentiment(
+        SocialComment updated = repository.updateSentiment(
                 comment.id(),
                 result.sentiment(),
                 result.score(),
                 result.language(),
                 result.negativeTheme()
         );
+        sentimentAlertService.evaluateComment(updated.id());
+        return updated;
     }
 
     SentimentResult classify(String text) {
