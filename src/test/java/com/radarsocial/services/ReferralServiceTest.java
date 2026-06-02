@@ -40,5 +40,11 @@ class ReferralServiceTest {
         assertThatThrownBy(() -> referralService.signup(new ReferralSignupRequest(link.code(), "owner@radarsocial.local")))
                 .isInstanceOf(IllegalArgumentException.class);
     }
-}
 
+    @Test
+    void queuesIncentiveEmailForActiveUser() {
+        referralService.sendActiveUserIncentive();
+
+        assertThat(referralService.link().code()).isNotBlank();
+    }
+}

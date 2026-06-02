@@ -77,6 +77,37 @@ public class ReferralRepository {
                 .single();
     }
 
+    public boolean isWithinAttributionWindow(long referralId, int days) {
+        return jdbcClient.sql("""
+                        select count(*) from referrals
+                        where id = :referralId
+                          and created_at >= dateadd('day', -:days, current_timestamp)
+                        """)
+                .param("referralId", referralId)
+                .param("days", days)
+                .query(Integer.class)
+                .single() > 0;
+    }
+
+    public void recordIncentiveEmail(long accountId, String recipient) {
+        boolean exists = jdbcClient.sql("""
+                        select count(*) from referral_incentive_emails
+                        where account_id = :accountId
+                        """)
+                .param("accountId", accountId)
+                .query(Integer.class)
+                .single() > 0;
+        if (!exists) {
+            jdbcClient.sql("""
+                            insert into referral_incentive_emails (account_id, recipient, status)
+                            values (:accountId, :recipient, 'queued')
+                            """)
+                    .param("accountId", accountId)
+                    .param("recipient", recipient)
+                    .update();
+        }
+    }
+
     public void reject(long referralId) {
         jdbcClient.sql("update referrals set status = :status where id = :id")
                 .param("status", ReferralStatus.REJECTED.name())
@@ -151,4 +182,3 @@ public class ReferralRepository {
         );
     }
 }
-

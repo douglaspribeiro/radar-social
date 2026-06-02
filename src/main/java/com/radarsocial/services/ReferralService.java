@@ -7,6 +7,7 @@ import com.radarsocial.models.ReferralSignupRequest;
 import com.radarsocial.models.ReferralStatus;
 import com.radarsocial.repositories.ReferralRepository;
 import com.radarsocial.repositories.ReportPreferenceRepository;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,10 +20,16 @@ public class ReferralService {
 
     private final ReferralRepository referralRepository;
     private final ReportPreferenceRepository preferenceRepository;
+    private final EmailProvider emailProvider;
 
-    public ReferralService(ReferralRepository referralRepository, ReportPreferenceRepository preferenceRepository) {
+    public ReferralService(
+            ReferralRepository referralRepository,
+            ReportPreferenceRepository preferenceRepository,
+            EmailProvider emailProvider
+    ) {
         this.referralRepository = referralRepository;
         this.preferenceRepository = preferenceRepository;
+        this.emailProvider = emailProvider;
     }
 
     public ReferralLink link() {
@@ -63,6 +70,10 @@ public class ReferralService {
             referralRepository.reject(record.id());
             throw new IllegalArgumentException("Payment is invalid");
         }
+        if (record.createdAt().isBefore(java.time.OffsetDateTime.now().minusDays(30))) {
+            referralRepository.reject(record.id());
+            throw new IllegalArgumentException("Referral attribution window expired");
+        }
         if (record.status() == ReferralStatus.PAID) {
             return record;
         }
@@ -70,5 +81,15 @@ public class ReferralService {
         referralRepository.grantCredit(paid.referrerAccountId(), paid.id(), 1);
         return paid;
     }
-}
 
+    @Scheduled(cron = "${radarsocial.referrals.incentive-cron:0 30 9 * * *}")
+    public void sendActiveUserIncentive() {
+        var preference = preferenceRepository.findOrDefault(DEFAULT_ACCOUNT_ID);
+        emailProvider.send(new EmailMessage(
+                preference.email(),
+                "Indique o RadarSocial e ganhe creditos",
+                "<p>Compartilhe seu link de indicacao e ganhe desconto quando o indicado virar pagante.</p>"
+        ));
+        referralRepository.recordIncentiveEmail(DEFAULT_ACCOUNT_ID, preference.email());
+    }
+}
