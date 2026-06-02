@@ -26,11 +26,27 @@ public class QuotaService {
         return buildStatus(QuotaResource.PROFILES, used, limit);
     }
 
+    public QuotaStatus termQuota(int used) {
+        int limit = limitFor(QuotaResource.TERMS);
+        return buildStatus(QuotaResource.TERMS, used, limit);
+    }
+
     public void ensureProfileQuotaAvailable() {
         QuotaStatus status = profileQuota();
         if (status.limitReached()) {
             queueNudge(status);
             throw new QuotaExceededException("Limite de perfis do plano freemium atingido");
+        }
+        if (status.nearLimit()) {
+            queueNudge(status);
+        }
+    }
+
+    public void ensureTermQuotaAvailable(int used) {
+        QuotaStatus status = termQuota(used);
+        if (status.limitReached()) {
+            queueNudge(status);
+            throw new QuotaExceededException("Limite de termos do plano freemium atingido");
         }
         if (status.nearLimit()) {
             queueNudge(status);
@@ -58,9 +74,16 @@ public class QuotaService {
                     .param("accountId", DEFAULT_ACCOUNT_ID)
                     .param("resource", status.resource().name())
                     .param("usagePercent", status.usagePercent())
-                    .param("message", "Voce esta perto do limite do plano freemium. Faca upgrade para monitorar mais perfis.")
+                    .param("message", messageFor(status.resource()))
                     .update();
         }
+    }
+
+    private String messageFor(QuotaResource resource) {
+        if (resource == QuotaResource.TERMS) {
+            return "Voce esta perto do limite do plano freemium. Faca upgrade para monitorar mais palavras-chave e hashtags.";
+        }
+        return "Voce esta perto do limite do plano freemium. Faca upgrade para monitorar mais perfis.";
     }
 
     private int limitFor(QuotaResource resource) {
@@ -90,4 +113,3 @@ public class QuotaService {
         );
     }
 }
-

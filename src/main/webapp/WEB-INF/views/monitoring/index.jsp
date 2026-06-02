@@ -25,6 +25,10 @@
             <strong><c:out value="${alerts.size()}"/></strong>
             <span>alertas recentes</span>
         </article>
+        <article class="metric">
+            <strong><c:out value="${terms.size()}"/></strong>
+            <span>termos monitorados</span>
+        </article>
     </section>
 
     <c:if test="${profileQuota.nearLimit()}">
@@ -36,6 +40,85 @@
             <a class="button button-primary" href="${profileQuota.checkoutUrl()}">Upgrade</a>
         </section>
     </c:if>
+
+    <c:if test="${termQuota.nearLimit()}">
+        <section class="upsell-banner" aria-label="Limite de termos">
+            <div>
+                <strong>Plano freemium: <c:out value="${termQuota.used()}"/> de <c:out value="${termQuota.limit()}"/> termos</strong>
+                <p>Faca upgrade para rastrear mais palavras-chave e hashtags do seu nicho.</p>
+            </div>
+            <a class="button button-primary" href="${termQuota.checkoutUrl()}">Upgrade</a>
+        </section>
+    </c:if>
+
+    <section class="settings-panel" aria-label="Palavras-chave e hashtags">
+        <p class="eyebrow">Sinais tematicos</p>
+        <h2>Termos monitorados</h2>
+
+        <form class="form-grid" id="term-form">
+            <label>
+                Termo
+                <input name="term" type="text" placeholder="palavra-chave ou #hashtag" required>
+            </label>
+            <label>
+                Tipo
+                <select name="termType">
+                    <option value="KEYWORD">Palavra-chave</option>
+                    <option value="HASHTAG">Hashtag</option>
+                </select>
+            </label>
+            <label>
+                Limiar de pico
+                <input name="spikeThreshold" type="number" min="2" value="3">
+            </label>
+            <button class="button button-primary" type="submit">Adicionar</button>
+        </form>
+
+        <div class="actions" aria-label="Termos ativos">
+            <c:choose>
+                <c:when test="${empty terms}">
+                    <span class="tag">Nenhum termo ativo</span>
+                </c:when>
+                <c:otherwise>
+                    <c:forEach items="${terms}" var="term">
+                        <span class="tag"><c:out value="${term.term()}"/> · pico <c:out value="${term.spikeThreshold()}"/></span>
+                    </c:forEach>
+                </c:otherwise>
+            </c:choose>
+        </div>
+    </section>
+
+    <section class="feed" aria-label="Feed de sinais por termo">
+        <c:choose>
+            <c:when test="${empty termFeed}">
+                <p class="empty-state">Nenhum sinal tematico capturado ainda.</p>
+            </c:when>
+            <c:otherwise>
+                <c:forEach items="${termFeed}" var="item">
+                    <article class="feed-item">
+                        <div>
+                            <span class="tag"><c:out value="${item.termType()}"/></span>
+                            <h2><c:out value="${item.term()}"/> · <c:out value="${item.volume()}"/> mencoes</h2>
+                            <p>Principal origem: <c:out value="${item.topOrigin()}"/>. Periodo: <c:out value="${item.periodStart()}"/> -> <c:out value="${item.periodEnd()}"/></p>
+                        </div>
+                    </article>
+                </c:forEach>
+            </c:otherwise>
+        </c:choose>
+    </section>
+
+    <section class="feed" aria-label="Alertas de pico por termo">
+        <c:forEach items="${termAlerts}" var="alert">
+            <article class="feed-item">
+                <div>
+                    <span class="tag">Pico</span>
+                    <h2><c:out value="${alert.title()}"/></h2>
+                    <p><c:out value="${alert.message()}"/></p>
+                </div>
+                <time><c:out value="${alert.createdAt()}"/></time>
+            </article>
+        </c:forEach>
+    </section>
 
     <section class="feed" aria-label="Timeline de historico de perfil">
         <c:forEach items="${timeline}" var="item">
@@ -70,5 +153,24 @@
         </c:choose>
     </section>
 </main>
+<script>
+    const termForm = document.querySelector('#term-form');
+    if (termForm) {
+        termForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const formData = new FormData(termForm);
+            await fetch('/api/terms', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    term: formData.get('term'),
+                    termType: formData.get('termType'),
+                    spikeThreshold: Number(formData.get('spikeThreshold') || 3)
+                })
+            });
+            window.location.reload();
+        });
+    }
+</script>
 </body>
 </html>
