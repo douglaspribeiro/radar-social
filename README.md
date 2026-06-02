@@ -16,3 +16,22 @@ Minimum requirements:
 
 See [docs/mobile-first-contract.md](docs/mobile-first-contract.md) for the full app contract and validation checklist.
 
+## Local Development
+
+Requirements:
+
+- JDK 17
+- Maven 3.9+
+
+Commands:
+
+```bash
+mvn test
+mvn spring-boot:run
+```
+
+Local URLs:
+
+- Home: `http://localhost:8080/`
+- Health: `http://localhost:8080/health`
+
