@@ -67,6 +67,12 @@ public class ThreatScoreService {
         return saved;
     }
 
+    public ThreatScore recalculateProfile(long profileId) {
+        MonitoredProfile profile = profileRepository.findById(profileId)
+                .orElseThrow(() -> new IllegalArgumentException("Perfil monitorado nao encontrado"));
+        return calculate(profile);
+    }
+
     public List<ThreatScore> ranking() {
         List<ThreatScore> ranking = threatScoreRepository.ranking();
         if (ranking.isEmpty()) {

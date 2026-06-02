@@ -46,6 +46,13 @@ public class MonitoredProfileRepository {
                 .optional();
     }
 
+    public Optional<MonitoredProfile> findById(long id) {
+        return jdbcClient.sql("select * from monitored_profiles where id = :id")
+                .param("id", id)
+                .query(this::map)
+                .optional();
+    }
+
     public List<MonitoredProfile> findAllActive() {
         return jdbcClient.sql("""
                         select * from monitored_profiles

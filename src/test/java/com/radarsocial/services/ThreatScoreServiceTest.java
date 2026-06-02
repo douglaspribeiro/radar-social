@@ -45,9 +45,11 @@ class ThreatScoreServiceTest {
                 null
         ));
 
+        var incrementalRanking = threatScoreService.ranking();
         var scores = threatScoreService.recalculateAll();
         var ranking = threatScoreService.ranking();
 
+        assertThat(incrementalRanking).isNotEmpty();
         assertThat(scores).hasSize(1);
         assertThat(ranking.get(0).profileHandle()).isEqualTo("concorrente-a");
         assertThat(ranking.get(0).score()).isGreaterThanOrEqualTo(50);
