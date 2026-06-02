@@ -25,19 +25,22 @@ public class PublicationMonitoringService {
     private final PublicationAlertRepository alertRepository;
     private final PublicationSummaryService summaryService;
     private final QuotaService quotaService;
+    private final SlackIntegrationService slackIntegrationService;
 
     public PublicationMonitoringService(
             MonitoredProfileRepository profileRepository,
             SocialPublicationRepository publicationRepository,
             PublicationAlertRepository alertRepository,
             PublicationSummaryService summaryService,
-            QuotaService quotaService
+            QuotaService quotaService,
+            SlackIntegrationService slackIntegrationService
     ) {
         this.profileRepository = profileRepository;
         this.publicationRepository = publicationRepository;
         this.alertRepository = alertRepository;
         this.summaryService = summaryService;
         this.quotaService = quotaService;
+        this.slackIntegrationService = slackIntegrationService;
     }
 
     @Transactional
@@ -96,6 +99,7 @@ public class PublicationMonitoringService {
                 "Novo " + request.type().name().toLowerCase() + " de @" + profile.handle(),
                 summary
         );
+        slackIntegrationService.sendPublicationAlert(publication);
         return new PublicationIngestionResult(true, publication, alert);
     }
 }
