@@ -27,6 +27,7 @@ public class PublicationMonitoringService {
     private final QuotaService quotaService;
     private final SlackIntegrationService slackIntegrationService;
     private final LaunchDetectionService launchDetectionService;
+    private final BusinessDirectionService businessDirectionService;
 
     public PublicationMonitoringService(
             MonitoredProfileRepository profileRepository,
@@ -35,7 +36,8 @@ public class PublicationMonitoringService {
             PublicationSummaryService summaryService,
             QuotaService quotaService,
             SlackIntegrationService slackIntegrationService,
-            LaunchDetectionService launchDetectionService
+            LaunchDetectionService launchDetectionService,
+            BusinessDirectionService businessDirectionService
     ) {
         this.profileRepository = profileRepository;
         this.publicationRepository = publicationRepository;
@@ -44,6 +46,7 @@ public class PublicationMonitoringService {
         this.quotaService = quotaService;
         this.slackIntegrationService = slackIntegrationService;
         this.launchDetectionService = launchDetectionService;
+        this.businessDirectionService = businessDirectionService;
     }
 
     @Transactional
@@ -104,6 +107,7 @@ public class PublicationMonitoringService {
         );
         slackIntegrationService.sendPublicationAlert(publication);
         launchDetectionService.evaluate(publication);
+        businessDirectionService.evaluate(publication);
         return new PublicationIngestionResult(true, publication, alert);
     }
 }

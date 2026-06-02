@@ -6,6 +6,8 @@ public enum IntentTag {
     CAMPAIGN,
     HIRING,
     CRISIS,
+    REPOSITIONING,
+    EXPANSION,
+    PARTNERSHIP,
     GENERAL
 }
-

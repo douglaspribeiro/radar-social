@@ -25,11 +25,20 @@ public class PublicationSummaryService {
         if (containsAny(normalized, "desconto", "promocao", "oferta", "cupom", "liquidacao")) {
             return IntentTag.PROMOTION;
         }
+        if (containsAny(normalized, "reposicionamento", "nova fase", "novo posicionamento", "mudamos", "evoluimos")) {
+            return IntentTag.REPOSITIONING;
+        }
         if (containsAny(normalized, "campanha", "temporada", "manifesto", "posicionamento")) {
             return IntentTag.CAMPAIGN;
         }
         if (containsAny(normalized, "vaga", "contratando", "hiring", "time crescendo")) {
             return IntentTag.HIRING;
+        }
+        if (containsAny(normalized, "expansao", "nova unidade", "novo mercado", "chegamos em", "internacional")) {
+            return IntentTag.EXPANSION;
+        }
+        if (containsAny(normalized, "parceria", "juntos com", "colaboracao", "co criacao", "alianca")) {
+            return IntentTag.PARTNERSHIP;
         }
         if (containsAny(normalized, "instabilidade", "desculpas", "problema", "reembolso", "comunicado")) {
             return IntentTag.CRISIS;
@@ -52,4 +61,3 @@ public class PublicationSummaryService {
         return withoutAccent.toLowerCase(Locale.ROOT);
     }
 }
-
