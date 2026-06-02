@@ -330,6 +330,29 @@ h1 {
     white-space: nowrap;
 }
 
+.timeline-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+    border-left: 2px solid var(--border);
+    padding-left: 14px;
+}
+
+.timeline-entry {
+    display: grid;
+    gap: 4px;
+}
+
+.timeline-entry strong,
+.timeline-entry span,
+.timeline-entry p {
+    margin: 0;
+}
+
+.timeline-entry span {
+    font-weight: 700;
+}
+
 .wizard {
     display: grid;
     gap: 16px;
