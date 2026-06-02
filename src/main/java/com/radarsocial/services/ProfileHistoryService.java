@@ -4,6 +4,7 @@ import com.radarsocial.models.MonitoredProfile;
 import com.radarsocial.models.ProfileSnapshot;
 import com.radarsocial.models.ProfileTimelineItem;
 import com.radarsocial.models.SocialPublication;
+import com.radarsocial.models.WebhookEventType;
 import com.radarsocial.repositories.MonitoredProfileRepository;
 import com.radarsocial.repositories.ProfileHistoryRepository;
 import com.radarsocial.repositories.SocialPublicationRepository;
@@ -23,15 +24,18 @@ public class ProfileHistoryService {
     private final MonitoredProfileRepository profileRepository;
     private final SocialPublicationRepository publicationRepository;
     private final ProfileHistoryRepository historyRepository;
+    private final WebhookIntegrationService webhookIntegrationService;
 
     public ProfileHistoryService(
             MonitoredProfileRepository profileRepository,
             SocialPublicationRepository publicationRepository,
-            ProfileHistoryRepository historyRepository
+            ProfileHistoryRepository historyRepository,
+            WebhookIntegrationService webhookIntegrationService
     ) {
         this.profileRepository = profileRepository;
         this.publicationRepository = publicationRepository;
         this.historyRepository = historyRepository;
+        this.webhookIntegrationService = webhookIntegrationService;
     }
 
     @Scheduled(cron = "${radarsocial.history.snapshot-cron:0 30 * * * *}")
@@ -74,6 +78,12 @@ public class ProfileHistoryService {
     private void diff(MonitoredProfile profile, ProfileSnapshot snapshot, String type, String before, String after, String annotation) {
         if (!Objects.equals(before, after)) {
             historyRepository.saveDiff(profile.id(), snapshot.id(), type, before, after, annotation);
+            webhookIntegrationService.dispatch(WebhookEventType.COMPETITOR_MOVE, java.util.Map.of(
+                    "profile", profile.handle(),
+                    "changeType", type,
+                    "before", before == null ? "" : before,
+                    "after", after == null ? "" : after
+            ));
         }
     }
 

@@ -7,6 +7,7 @@ import com.radarsocial.models.MonitoredProfileRequest;
 import com.radarsocial.models.NewPublicationRequest;
 import com.radarsocial.models.PublicationAlert;
 import com.radarsocial.models.PublicationIngestionResult;
+import com.radarsocial.models.WebhookEventType;
 import com.radarsocial.models.SocialPublication;
 import com.radarsocial.repositories.MonitoredProfileRepository;
 import com.radarsocial.repositories.PublicationAlertRepository;
@@ -32,6 +33,7 @@ public class PublicationMonitoringService {
     private final ThreatScoreService threatScoreService;
     private final PricingChangeDetectionService pricingChangeDetectionService;
     private final ProfileHistoryService profileHistoryService;
+    private final WebhookIntegrationService webhookIntegrationService;
 
     public PublicationMonitoringService(
             MonitoredProfileRepository profileRepository,
@@ -45,7 +47,8 @@ public class PublicationMonitoringService {
             WhatsAppIntegrationService whatsAppIntegrationService,
             ThreatScoreService threatScoreService,
             PricingChangeDetectionService pricingChangeDetectionService,
-            ProfileHistoryService profileHistoryService
+            ProfileHistoryService profileHistoryService,
+            WebhookIntegrationService webhookIntegrationService
     ) {
         this.profileRepository = profileRepository;
         this.publicationRepository = publicationRepository;
@@ -59,6 +62,7 @@ public class PublicationMonitoringService {
         this.threatScoreService = threatScoreService;
         this.pricingChangeDetectionService = pricingChangeDetectionService;
         this.profileHistoryService = profileHistoryService;
+        this.webhookIntegrationService = webhookIntegrationService;
     }
 
     @Transactional
@@ -117,6 +121,17 @@ public class PublicationMonitoringService {
                 "Novo " + request.type().name().toLowerCase() + " de @" + profile.handle(),
                 summary
         );
+        WebhookEventType webhookEvent = request.type().name().equals("STORY") ? WebhookEventType.STORY : WebhookEventType.POST;
+        webhookIntegrationService.dispatch(webhookEvent, java.util.Map.of(
+                "publicationId", publication.id(),
+                "profile", profile.handle(),
+                "summary", summary
+        ));
+        webhookIntegrationService.dispatch(WebhookEventType.ALERT, java.util.Map.of(
+                "alertId", alert.id(),
+                "title", alert.title(),
+                "message", alert.message()
+        ));
         slackIntegrationService.sendPublicationAlert(publication);
         whatsAppIntegrationService.sendPublicationAlert(publication);
         launchDetectionService.evaluate(publication);

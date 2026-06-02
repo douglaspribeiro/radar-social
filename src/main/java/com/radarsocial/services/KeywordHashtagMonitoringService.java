@@ -9,6 +9,7 @@ import com.radarsocial.models.TermSignalIngestionResult;
 import com.radarsocial.models.TermSignalRequest;
 import com.radarsocial.models.TermSpikeAlert;
 import com.radarsocial.models.TermType;
+import com.radarsocial.models.WebhookEventType;
 import com.radarsocial.repositories.MonitoredTermRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,15 +29,18 @@ public class KeywordHashtagMonitoringService {
     private final MonitoredTermRepository repository;
     private final QuotaService quotaService;
     private final EmailProvider emailProvider;
+    private final WebhookIntegrationService webhookIntegrationService;
 
     public KeywordHashtagMonitoringService(
             MonitoredTermRepository repository,
             QuotaService quotaService,
-            EmailProvider emailProvider
+            EmailProvider emailProvider,
+            WebhookIntegrationService webhookIntegrationService
     ) {
         this.repository = repository;
         this.quotaService = quotaService;
         this.emailProvider = emailProvider;
+        this.webhookIntegrationService = webhookIntegrationService;
     }
 
     @Transactional
@@ -117,7 +121,7 @@ public class KeywordHashtagMonitoringService {
                 title,
                 "<p>" + message + "</p><p>Acesse /monitoring para revisar as origens.</p>"
         ));
-        alerts.add(repository.saveSpikeAlert(
+        TermSpikeAlert alert = repository.saveSpikeAlert(
                 term,
                 volume,
                 periodStart,
@@ -125,6 +129,12 @@ public class KeywordHashtagMonitoringService {
                 title,
                 message + " E-mail: " + sendResult.status(),
                 true
+        );
+        alerts.add(alert);
+        webhookIntegrationService.dispatch(WebhookEventType.KEYWORD_ALERT, java.util.Map.of(
+                "term", term.term(),
+                "volume", volume,
+                "message", alert.message()
         ));
     }
 
