@@ -23,6 +23,8 @@ public class CommentDemandController {
     public String demand(Model model) {
         model.addAttribute("comments", commentDemandService.recent());
         model.addAttribute("ranking", commentDemandService.ranking());
+        model.addAttribute("sentimentDistribution", commentDemandService.sentimentDistribution());
+        model.addAttribute("negativeThemes", commentDemandService.negativeThemes());
         return "comments/demand";
     }
 
@@ -32,4 +34,3 @@ public class CommentDemandController {
         return commentDemandService.ingest(request);
     }
 }
-

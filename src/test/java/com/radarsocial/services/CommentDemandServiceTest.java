@@ -47,5 +47,43 @@ class CommentDemandServiceTest {
         assertThat(comment.demandTerm()).isEqualTo("combo");
         assertThat(commentDemandService.ranking()).extracting("demandTerm").contains("combo");
     }
-}
 
+    @Test
+    void processesSentimentThemesAndDistribution() throws InterruptedException {
+        var publication = publicationMonitoringService.ingest(new NewPublicationRequest(
+                "sentiment-brand",
+                SocialNetwork.INSTAGRAM,
+                "sentiment-post",
+                PublicationType.POST,
+                "Post de oferta",
+                null,
+                null,
+                null
+        )).publication();
+
+        commentDemandService.ingest(new NewCommentRequest(
+                publication.id(),
+                "critic",
+                "Entrega com atraso e suporte ruim"
+        ));
+        commentDemandService.ingest(new NewCommentRequest(
+                publication.id(),
+                "customer",
+                "Great product, perfect quality"
+        ));
+
+        awaitSentimentProcessing();
+
+        assertThat(commentDemandService.negativeThemes()).extracting("theme").contains("entrega");
+        assertThat(commentDemandService.sentimentDistribution()).extracting("profileHandle").contains("sentiment-brand");
+    }
+
+    private void awaitSentimentProcessing() throws InterruptedException {
+        for (int attempt = 0; attempt < 20; attempt++) {
+            if (!commentDemandService.negativeThemes().isEmpty()) {
+                return;
+            }
+            Thread.sleep(100);
+        }
+    }
+}

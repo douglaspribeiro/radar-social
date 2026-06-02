@@ -3,6 +3,8 @@ package com.radarsocial.services;
 import com.radarsocial.models.CommentCategory;
 import com.radarsocial.models.DemandRankingItem;
 import com.radarsocial.models.NewCommentRequest;
+import com.radarsocial.models.NegativeThemeInsight;
+import com.radarsocial.models.SentimentDistributionItem;
 import com.radarsocial.models.SocialComment;
 import com.radarsocial.repositories.SocialCommentRepository;
 import org.springframework.stereotype.Service;
@@ -15,16 +17,20 @@ import java.util.Locale;
 public class CommentDemandService {
 
     private final SocialCommentRepository repository;
+    private final CommentSentimentPipeline sentimentPipeline;
 
-    public CommentDemandService(SocialCommentRepository repository) {
+    public CommentDemandService(SocialCommentRepository repository, CommentSentimentPipeline sentimentPipeline) {
         this.repository = repository;
+        this.sentimentPipeline = sentimentPipeline;
     }
 
     public SocialComment ingest(NewCommentRequest request) {
         String normalized = normalize(request.text());
         CommentCategory category = classify(normalized);
         String demandTerm = extractDemandTerm(normalized, category);
-        return repository.save(request.publicationId(), request.authorHandle(), request.text(), category, demandTerm);
+        SocialComment comment = repository.save(request.publicationId(), request.authorHandle(), request.text(), category, demandTerm);
+        sentimentPipeline.processAsync(comment.id());
+        return comment;
     }
 
     public List<SocialComment> recent() {
@@ -33,6 +39,14 @@ public class CommentDemandService {
 
     public List<DemandRankingItem> ranking() {
         return repository.demandRanking(20);
+    }
+
+    public List<SentimentDistributionItem> sentimentDistribution() {
+        return repository.sentimentDistribution(30);
+    }
+
+    public List<NegativeThemeInsight> negativeThemes() {
+        return repository.negativeThemes(30, 12);
     }
 
     CommentCategory classify(String normalized) {
@@ -78,4 +92,3 @@ public class CommentDemandService {
                 .toLowerCase(Locale.ROOT);
     }
 }
-

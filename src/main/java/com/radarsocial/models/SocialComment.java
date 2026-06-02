@@ -9,7 +9,12 @@ public record SocialComment(
         String text,
         CommentCategory category,
         String demandTerm,
+        SentimentLabel sentiment,
+        int sentimentScore,
+        String sentimentLanguage,
+        String negativeTheme,
+        CommentProcessingStatus processingStatus,
+        OffsetDateTime sentimentProcessedAt,
         OffsetDateTime capturedAt
 ) {
 }
-
