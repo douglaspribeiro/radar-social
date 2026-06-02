@@ -202,6 +202,30 @@ h1 {
     line-height: 1.5;
 }
 
+.settings-panel {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    padding: 16px;
+}
+
+.settings-panel dl {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+}
+
+.settings-panel dt {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.settings-panel dd {
+    margin: 4px 0 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
 @media (min-width: 720px) {
     .shell {
         padding: 56px 32px;
