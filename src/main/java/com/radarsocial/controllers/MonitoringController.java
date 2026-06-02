@@ -4,6 +4,7 @@ import com.radarsocial.models.MonitoredProfileRequest;
 import com.radarsocial.models.NewPublicationRequest;
 import com.radarsocial.models.PublicationIngestionResult;
 import com.radarsocial.services.PublicationMonitoringService;
+import com.radarsocial.services.ProfileHistoryService;
 import com.radarsocial.services.QuotaService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -19,10 +20,12 @@ import org.springframework.web.server.ResponseStatusException;
 public class MonitoringController {
 
     private final PublicationMonitoringService monitoringService;
+    private final ProfileHistoryService profileHistoryService;
     private final QuotaService quotaService;
 
-    public MonitoringController(PublicationMonitoringService monitoringService, QuotaService quotaService) {
+    public MonitoringController(PublicationMonitoringService monitoringService, ProfileHistoryService profileHistoryService, QuotaService quotaService) {
         this.monitoringService = monitoringService;
+        this.profileHistoryService = profileHistoryService;
         this.quotaService = quotaService;
     }
 
@@ -31,6 +34,7 @@ public class MonitoringController {
         model.addAttribute("profiles", monitoringService.activeProfiles());
         model.addAttribute("publications", monitoringService.recentPublications());
         model.addAttribute("alerts", monitoringService.recentAlerts());
+        model.addAttribute("timeline", profileHistoryService.timeline());
         model.addAttribute("profileQuota", quotaService.profileQuota());
         return "monitoring/index";
     }

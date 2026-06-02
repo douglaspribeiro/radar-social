@@ -19,6 +19,9 @@ class PublicationMonitoringServiceTest {
     @Autowired
     private PublicationMonitoringService service;
 
+    @Autowired
+    private ProfileHistoryService profileHistoryService;
+
     @Test
     void ingestsNewPublicationAndCreatesAlert() {
         NewPublicationRequest request = new NewPublicationRequest(
@@ -66,6 +69,33 @@ class PublicationMonitoringServiceTest {
         assertThat(service.recentAlerts())
                 .anyMatch(alert -> alert.publicationId() == result.publication().id()
                         && alert.channel().name().equals("WHATSAPP"));
+    }
+
+    @Test
+    void recordsProfileSnapshotTimelineFromPublicationMetadata() {
+        service.ingest(new NewPublicationRequest(
+                "history-brand",
+                SocialNetwork.INSTAGRAM,
+                "history-001",
+                PublicationType.POST,
+                "Post institucional",
+                null,
+                "{\"bio\":\"Bio antiga\",\"avatar\":\"https://cdn/a.png\",\"likes\":10,\"comments\":2}",
+                null
+        ));
+        service.ingest(new NewPublicationRequest(
+                "history-brand",
+                SocialNetwork.INSTAGRAM,
+                "history-002",
+                PublicationType.POST,
+                "Mudamos o posicionamento",
+                null,
+                "{\"bio\":\"Bio nova\",\"avatar\":\"https://cdn/b.png\",\"likes\":20,\"comments\":4}",
+                null
+        ));
+
+        assertThat(profileHistoryService.timeline()).extracting("changeType")
+                .contains("BIO", "AVATAR", "POST_COUNT", "ENGAGEMENT");
     }
 
     @Test

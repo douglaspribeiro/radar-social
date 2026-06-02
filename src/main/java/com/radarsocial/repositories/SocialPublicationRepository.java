@@ -69,6 +69,19 @@ public class SocialPublicationRepository {
                 .list();
     }
 
+    public List<SocialPublication> findRecentForProfile(long profileId, int limit) {
+        return jdbcClient.sql("""
+                        select * from social_publications
+                        where profile_id = :profileId
+                        order by published_at desc, captured_at desc
+                        limit :limit
+                        """)
+                .param("profileId", profileId)
+                .param("limit", limit)
+                .query(this::map)
+                .list();
+    }
+
     public List<SocialPublication> findForExport(
             OffsetDateTime periodStart,
             OffsetDateTime periodEnd,

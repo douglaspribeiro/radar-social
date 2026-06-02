@@ -37,6 +37,19 @@
         </section>
     </c:if>
 
+    <section class="feed" aria-label="Timeline de historico de perfil">
+        <c:forEach items="${timeline}" var="item">
+            <article class="feed-item">
+                <div>
+                    <span class="tag"><c:out value="${item.changeType()}"/></span>
+                    <h2>@<c:out value="${item.profileHandle()}"/></h2>
+                    <p><c:out value="${item.annotation()}"/>: <c:out value="${item.beforeValue()}"/> -> <c:out value="${item.afterValue()}"/></p>
+                </div>
+                <time><c:out value="${item.createdAt()}"/></time>
+            </article>
+        </c:forEach>
+    </section>
+
     <section class="feed" aria-label="Publicacoes recentes">
         <c:choose>
             <c:when test="${empty publications}">
