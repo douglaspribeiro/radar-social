@@ -14,6 +14,8 @@ import java.util.Optional;
 @Repository
 public class MonitoredProfileRepository {
 
+    private static final long DEFAULT_ACCOUNT_ID = 1L;
+
     private final JdbcClient jdbcClient;
 
     public MonitoredProfileRepository(JdbcClient jdbcClient) {
@@ -21,11 +23,16 @@ public class MonitoredProfileRepository {
     }
 
     public MonitoredProfile save(String displayName, String handle, SocialNetwork network) {
+        return saveForAccount(DEFAULT_ACCOUNT_ID, displayName, handle, network);
+    }
+
+    public MonitoredProfile saveForAccount(long accountId, String displayName, String handle, SocialNetwork network) {
         String normalizedHandle = normalizeHandle(handle);
         jdbcClient.sql("""
-                        insert into monitored_profiles (display_name, handle, network)
-                        values (:displayName, :handle, :network)
+                        insert into monitored_profiles (account_id, display_name, handle, network)
+                        values (:accountId, :displayName, :handle, :network)
                         """)
+                .param("accountId", accountId)
                 .param("displayName", displayName)
                 .param("handle", normalizedHandle)
                 .param("network", network.name())
@@ -33,6 +40,13 @@ public class MonitoredProfileRepository {
 
         return findByHandleAndNetwork(normalizedHandle, network)
                 .orElseThrow(() -> new IllegalStateException("Saved profile was not found"));
+    }
+
+    public int countActiveProfilesForAccount(long accountId) {
+        return jdbcClient.sql("select count(*) from monitored_profiles where account_id = :accountId and active = true")
+                .param("accountId", accountId)
+                .query(Integer.class)
+                .single();
     }
 
     public Optional<MonitoredProfile> findByHandleAndNetwork(String handle, SocialNetwork network) {
