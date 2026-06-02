@@ -36,6 +36,7 @@ public class PublicationMonitoringService {
     private final WebhookIntegrationService webhookIntegrationService;
     private final CrmIntegrationService crmIntegrationService;
     private final HashtagTrendService hashtagTrendService;
+    private final InfluencerPartnerService influencerPartnerService;
 
     public PublicationMonitoringService(
             MonitoredProfileRepository profileRepository,
@@ -52,7 +53,8 @@ public class PublicationMonitoringService {
             ProfileHistoryService profileHistoryService,
             WebhookIntegrationService webhookIntegrationService,
             CrmIntegrationService crmIntegrationService,
-            HashtagTrendService hashtagTrendService
+            HashtagTrendService hashtagTrendService,
+            InfluencerPartnerService influencerPartnerService
     ) {
         this.profileRepository = profileRepository;
         this.publicationRepository = publicationRepository;
@@ -69,6 +71,7 @@ public class PublicationMonitoringService {
         this.webhookIntegrationService = webhookIntegrationService;
         this.crmIntegrationService = crmIntegrationService;
         this.hashtagTrendService = hashtagTrendService;
+        this.influencerPartnerService = influencerPartnerService;
     }
 
     @Transactional
@@ -139,6 +142,7 @@ public class PublicationMonitoringService {
                 "message", alert.message()
         ));
         hashtagTrendService.indexPublication(publication, profile);
+        influencerPartnerService.detect(publication, profile);
         crmIntegrationService.pushPublication(profile, publication);
         slackIntegrationService.sendPublicationAlert(publication);
         whatsAppIntegrationService.sendPublicationAlert(publication);

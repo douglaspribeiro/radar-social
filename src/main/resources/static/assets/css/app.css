@@ -297,6 +297,39 @@ h1 {
     background: var(--accent);
 }
 
+.network-graph {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.network-edge {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+}
+
+.network-edge span {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #f7fbfa;
+    padding: 10px;
+    overflow-wrap: anywhere;
+    font-weight: 700;
+}
+
+.network-edge strong {
+    border-radius: 999px;
+    background: #e6f4ef;
+    color: var(--accent-strong);
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
 .wizard {
     display: grid;
     gap: 16px;
