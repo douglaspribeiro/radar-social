@@ -6,6 +6,11 @@ public record WhatsAppConfiguration(
         String recipientPhone,
         String accessToken,
         boolean enabled,
-        AlertFrequency alertFrequency
+        AlertFrequency alertFrequency,
+        boolean optedIn,
+        String verificationCode,
+        String enabledEvents,
+        int allowedFromHour,
+        int allowedToHour
 ) {
 }

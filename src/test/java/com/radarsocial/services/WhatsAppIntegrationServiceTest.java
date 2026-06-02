@@ -29,7 +29,10 @@ class WhatsAppIntegrationServiceTest {
                 "12345",
                 "5511999999999",
                 "test-token",
-                AlertFrequency.DIGEST
+                AlertFrequency.DIGEST,
+                "PROMOTION,PRICING",
+                8,
+                20
         ));
 
         String payload = service.payload(config, new SocialPublication(
@@ -47,6 +50,9 @@ class WhatsAppIntegrationServiceTest {
         ));
 
         assertThat(config.alertFrequency()).isEqualTo(AlertFrequency.DIGEST);
+        assertThat(config.optedIn()).isFalse();
+        assertThat(config.enabledEvents()).contains("PROMOTION");
         assertThat(payload).contains("whatsapp").contains("Oferta nova detectada").contains("5511999999999");
+        assertThat(service.verifyOptIn("123456").optedIn()).isTrue();
     }
 }

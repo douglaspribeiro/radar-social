@@ -34,13 +34,26 @@ public class WhatsAppIntegrationService {
                 request.recipientPhone(),
                 request.accessToken(),
                 true,
-                request.alertFrequency() == null ? AlertFrequency.REALTIME : request.alertFrequency()
+                request.alertFrequency() == null ? AlertFrequency.REALTIME : request.alertFrequency(),
+                false,
+                "123456",
+                blankDefault(request.enabledEvents(), "ALL"),
+                hourDefault(request.allowedFromHour(), 0),
+                hourDefault(request.allowedToHour(), 23)
         ));
+    }
+
+    public WhatsAppConfiguration verifyOptIn(String code) {
+        WhatsAppConfiguration configuration = configuration();
+        if (configuration == null || !configuration.verificationCode().equals(code)) {
+            throw new IllegalArgumentException("Codigo de verificacao invalido");
+        }
+        return repository.markVerified(DEFAULT_ACCOUNT_ID);
     }
 
     public void sendPublicationAlert(SocialPublication publication) {
         WhatsAppConfiguration configuration = configuration();
-        if (configuration == null || !configuration.enabled()) {
+        if (!canSend(configuration, publication.intentTag().name())) {
             return;
         }
         if (configuration.alertFrequency() == AlertFrequency.DIGEST) {
@@ -63,7 +76,7 @@ public class WhatsAppIntegrationService {
 
     public void sendPricingAlert(SocialPublication publication, PricingChangeEvent event) {
         WhatsAppConfiguration configuration = configuration();
-        if (configuration == null || !configuration.enabled()) {
+        if (!canSend(configuration, "PRICING")) {
             return;
         }
         String status = "queued_pricing";
@@ -85,7 +98,7 @@ public class WhatsAppIntegrationService {
     }
 
     String payload(WhatsAppConfiguration configuration, SocialPublication publication) {
-        String text = "RadarSocial: " + publication.intentTag()
+        String text = templateFor(publication.intentTag().name()) + ": " + publication.intentTag()
                 + " detectado. " + publication.summary()
                 + " Abrir painel: http://localhost:8080/monitoring";
         return """
@@ -99,7 +112,7 @@ public class WhatsAppIntegrationService {
     }
 
     String pricingPayload(WhatsAppConfiguration configuration, SocialPublication publication, PricingChangeEvent event) {
-        String text = "RadarSocial pricing critico: " + event.signalType()
+        String text = templateFor("PRICING") + ": " + event.signalType()
                 + " em " + event.severity()
                 + ". Termo: " + event.matchedTerm()
                 + ". " + event.context()
@@ -116,5 +129,36 @@ public class WhatsAppIntegrationService {
 
     private String escape(String value) {
         return value.replace("\\", "\\\\").replace("\"", "\\\"");
+    }
+
+    private boolean canSend(WhatsAppConfiguration configuration, String event) {
+        if (configuration == null || !configuration.enabled() || !configuration.optedIn()) {
+            return false;
+        }
+        int hour = java.time.LocalTime.now().getHour();
+        boolean inWindow = configuration.allowedFromHour() <= configuration.allowedToHour()
+                ? hour >= configuration.allowedFromHour() && hour <= configuration.allowedToHour()
+                : hour >= configuration.allowedFromHour() || hour <= configuration.allowedToHour();
+        return inWindow && (configuration.enabledEvents().contains("ALL") || configuration.enabledEvents().contains(event));
+    }
+
+    private String templateFor(String event) {
+        return switch (event) {
+            case "PRICING" -> "RadarSocial pricing critico";
+            case "LAUNCH" -> "RadarSocial lancamento competitivo";
+            case "PROMOTION" -> "RadarSocial promocao concorrente";
+            default -> "RadarSocial alerta competitivo";
+        };
+    }
+
+    private String blankDefault(String value, String fallback) {
+        return value == null || value.isBlank() ? fallback : value.trim();
+    }
+
+    private int hourDefault(Integer value, int fallback) {
+        if (value == null) {
+            return fallback;
+        }
+        return Math.max(0, Math.min(23, value));
     }
 }

@@ -73,7 +73,26 @@
                     <option value="DIGEST">Digest</option>
                 </select>
             </label>
+            <label>
+                <span>Eventos</span>
+                <input name="enabledEvents" value="${empty whatsapp ? 'ALL' : whatsapp.enabledEvents()}">
+            </label>
+            <label>
+                <span>Hora inicial</span>
+                <input name="allowedFromHour" type="number" min="0" max="23" value="${empty whatsapp ? '0' : whatsapp.allowedFromHour()}">
+            </label>
+            <label>
+                <span>Hora final</span>
+                <input name="allowedToHour" type="number" min="0" max="23" value="${empty whatsapp ? '23' : whatsapp.allowedToHour()}">
+            </label>
             <button class="button button-primary" type="submit">Salvar WhatsApp</button>
+        </form>
+        <form id="whatsapp-verify-form" class="form-grid">
+            <label>
+                <span>Código de verificação</span>
+                <input name="code" required value="${empty whatsapp ? '' : whatsapp.verificationCode()}">
+            </label>
+            <button class="button button-secondary" type="submit">Verificar número</button>
         </form>
     </section>
 
@@ -89,7 +108,7 @@
             </div>
             <div>
                 <dt>WhatsApp</dt>
-                <dd><c:out value="${empty whatsapp ? 'Nao configurado' : whatsapp.recipientPhone()}"/></dd>
+                <dd><c:out value="${empty whatsapp ? 'Nao configurado' : whatsapp.recipientPhone()}"/> | <c:out value="${empty whatsapp ? '' : whatsapp.optedIn()}"/></dd>
             </div>
         </dl>
     </section>
@@ -109,6 +128,7 @@
     };
     submitJson('slack-form', '/api/integrations/slack');
     submitJson('whatsapp-form', '/api/integrations/whatsapp');
+    submitJson('whatsapp-verify-form', '/api/integrations/whatsapp/verify');
 </script>
 </body>
 </html>

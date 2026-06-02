@@ -3,6 +3,7 @@ package com.radarsocial.controllers;
 import com.radarsocial.models.AlertFrequency;
 import com.radarsocial.models.SlackInstallRequest;
 import com.radarsocial.models.WhatsAppConfigRequest;
+import com.radarsocial.models.WhatsAppVerificationRequest;
 import com.radarsocial.services.SlackIntegrationService;
 import com.radarsocial.services.WhatsAppIntegrationService;
 import jakarta.validation.Valid;
@@ -51,5 +52,11 @@ public class SlackIntegrationController {
     @ResponseBody
     public Object whatsapp(@Valid @RequestBody WhatsAppConfigRequest request) {
         return whatsAppIntegrationService.configure(request);
+    }
+
+    @PostMapping("/api/integrations/whatsapp/verify")
+    @ResponseBody
+    public Object verifyWhatsapp(@Valid @RequestBody WhatsAppVerificationRequest request) {
+        return whatsAppIntegrationService.verifyOptIn(request.code());
     }
 }
