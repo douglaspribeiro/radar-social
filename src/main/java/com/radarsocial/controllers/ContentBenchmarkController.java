@@ -7,6 +7,7 @@ import com.radarsocial.services.InstagramSyncService;
 import jakarta.servlet.http.HttpSession;
 import com.radarsocial.models.SocialNetwork;
 import com.radarsocial.services.ContentBenchmarkService;
+import com.radarsocial.services.CurrentAccount;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,17 +27,19 @@ public class ContentBenchmarkController {
     private final ContentBenchmarkService service;
     private final InstagramOAuthService instagramOAuthService;
     private final InstagramSyncService instagramSyncService;
+    private final CurrentAccount currentAccount;
 
     public ContentBenchmarkController(ContentBenchmarkService service, InstagramOAuthService instagramOAuthService,
-                                      InstagramSyncService instagramSyncService) {
+                                      InstagramSyncService instagramSyncService, CurrentAccount currentAccount) {
         this.service = service;
         this.instagramOAuthService = instagramOAuthService;
         this.instagramSyncService = instagramSyncService;
+        this.currentAccount = currentAccount;
     }
 
     @GetMapping("/benchmarks/formats")
-    public String index(@RequestParam(defaultValue = "30") Integer periodDays, Model model) {
-        model.addAttribute("report", service.report(periodDays));
+    public String index(@RequestParam(defaultValue = "30") Integer periodDays, Model model, HttpSession session) {
+        model.addAttribute("report", service.report(currentAccount.requireId(session), periodDays));
         model.addAttribute("periodDays", periodDays);
         model.addAttribute("networks", SocialNetwork.values());
         model.addAttribute("types", PublicationType.values());
@@ -46,8 +49,8 @@ public class ContentBenchmarkController {
 
     @GetMapping("/api/benchmarks/formats")
     @ResponseBody
-    public Object api(@RequestParam(defaultValue = "30") Integer periodDays) {
-        return service.report(periodDays);
+    public Object api(@RequestParam(defaultValue = "30") Integer periodDays, HttpSession session) {
+        return service.report(currentAccount.requireId(session), periodDays);
     }
 
     @GetMapping("/instagram/connect")
@@ -75,8 +78,8 @@ public class ContentBenchmarkController {
 
     @PostMapping("/api/benchmarks/formats/sync")
     @ResponseBody
-    public Object syncInstagram() {
-        var result = instagramSyncService.syncAll();
+    public Object syncInstagram(HttpSession session) {
+        var result = instagramSyncService.syncAll(currentAccount.requireId(session));
         log.info("Sincronizacao manual do Instagram concluida: posts={}, stories={}, falhas={}",
                 result.publications(), result.stories(), result.failedProfiles().size());
         return result;
@@ -84,8 +87,9 @@ public class ContentBenchmarkController {
 
     @PostMapping("/api/benchmarks/formats/own-publications")
     @ResponseBody
-    public Object ownPublication(@Valid @RequestBody OwnPublicationRequest request) {
-        service.ingestOwnPublication(request);
-        return service.report(30);
+    public Object ownPublication(@Valid @RequestBody OwnPublicationRequest request, HttpSession session) {
+        long accountId = currentAccount.requireId(session);
+        service.ingestOwnPublication(accountId, request);
+        return service.report(accountId, 30);
     }
 }

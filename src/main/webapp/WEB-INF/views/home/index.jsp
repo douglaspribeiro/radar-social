@@ -10,6 +10,7 @@
 </head>
 <body>
 <main class="shell">
+    <%@ include file="/WEB-INF/views/fragments/auth-nav.jsp" %>
     <section class="hero" aria-labelledby="page-title">
         <p class="eyebrow">Inteligencia social competitiva</p>
         <h1 id="page-title"><c:out value="${status.headline()}"/></h1>
@@ -33,4 +34,3 @@
 </main>
 </body>
 </html>
-

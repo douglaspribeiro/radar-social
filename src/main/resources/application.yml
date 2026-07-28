@@ -17,6 +17,13 @@ spring:
 server:
   port: 8080
 
+radarsocial:
+  ai:
+    # O ambiente pode substituir com AI_REAL_ENABLED=true.
+    real-enabled: ${AI_REAL_ENABLED:false}
+    # Mantenha baixo em produção; aumente apenas no ambiente local de testes.
+    daily-credit-limit: ${AI_DAILY_CREDIT_LIMIT:2000}
+
 ---
 spring:
   config:

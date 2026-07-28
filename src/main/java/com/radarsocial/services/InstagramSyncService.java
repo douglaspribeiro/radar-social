@@ -20,7 +20,6 @@ import java.util.List;
 @Service
 public class InstagramSyncService {
     private static final Logger log = LoggerFactory.getLogger(InstagramSyncService.class);
-    private static final long DEFAULT_ACCOUNT_ID = QuotaService.DEFAULT_ACCOUNT_ID;
     private static final String GRAPH = "https://graph.instagram.com/v25.0";
     private static final String MEDIA_FIELDS = "id,caption,media_type,media_product_type,media_url,permalink,timestamp,like_count,comments_count";
     private final ContentBenchmarkRepository repository;
@@ -36,11 +35,11 @@ public class InstagramSyncService {
         this.objectMapper = objectMapper;
     }
 
-    public InstagramSyncResult syncAll() {
+    public InstagramSyncResult syncAll(long accountId) {
         int publications = 0;
         int stories = 0;
         List<String> failures = new ArrayList<>();
-        for (OwnSocialAccount account : repository.ownAccounts(DEFAULT_ACCOUNT_ID)) {
+        for (OwnSocialAccount account : repository.ownAccounts(accountId)) {
             if (account.network() != SocialNetwork.INSTAGRAM || !account.active()) continue;
             try {
                 InstagramSyncResult result = sync(account);
@@ -71,7 +70,7 @@ public class InstagramSyncService {
 
     @Scheduled(cron = "${radarsocial.instagram.sync-cron:0 0 */6 * * *}")
     public void scheduledSync() {
-        syncAll();
+        syncAll(QuotaService.DEFAULT_ACCOUNT_ID);
     }
 
     private int ingest(OwnSocialAccount account, String token, String path, boolean story) {

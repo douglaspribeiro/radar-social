@@ -10,6 +10,7 @@
 </head>
 <body>
 <main class="shell">
+    <%@ include file="/WEB-INF/views/fragments/auth-nav.jsp" %>
     <section class="page-heading">
         <p class="eyebrow">Benchmarking</p>
         <h1>Engajamento por formato</h1>

@@ -27,7 +27,6 @@ import java.util.regex.Pattern;
 @Service
 public class ContentBenchmarkService {
 
-    private static final long DEFAULT_ACCOUNT_ID = QuotaService.DEFAULT_ACCOUNT_ID;
     private static final Pattern JSON_NUMBER = Pattern.compile("\"%s\"\\s*:\\s*([0-9]+(?:\\.[0-9]+)?)");
     private static final Pattern JSON_TEXT = Pattern.compile("\"%s\"\\s*:\\s*\"([^\"]+)\"");
 
@@ -37,21 +36,21 @@ public class ContentBenchmarkService {
         this.repository = repository;
     }
 
-    public OwnSocialAccount connectOwnAccount(OwnSocialAccountRequest request) {
-        return connectOwnAccount(request.network(), request.profileHandle(), request.accessToken().trim());
+    public OwnSocialAccount connectOwnAccount(long accountId, OwnSocialAccountRequest request) {
+        return connectOwnAccount(accountId, request.network(), request.profileHandle(), request.accessToken().trim());
     }
 
-    public OwnSocialAccount connectOwnAccount(SocialNetwork network, String profileHandle, String encryptedAccessToken) {
-        return repository.upsertOwnAccount(DEFAULT_ACCOUNT_ID, network, profileHandle, encryptedAccessToken);
+    public OwnSocialAccount connectOwnAccount(long accountId, SocialNetwork network, String profileHandle, String encryptedAccessToken) {
+        return repository.upsertOwnAccount(accountId, network, profileHandle, encryptedAccessToken);
     }
 
     public void updateInstagramUserId(long ownAccountId, String instagramUserId) {
         repository.updateInstagramSync(ownAccountId, instagramUserId, null);
     }
 
-    public void ingestOwnPublication(OwnPublicationRequest request) {
-        OwnSocialAccount account = repository.findOwnAccount(DEFAULT_ACCOUNT_ID, request.network(), request.profileHandle())
-                .orElseGet(() -> repository.upsertOwnAccount(DEFAULT_ACCOUNT_ID, request.network(), request.profileHandle(), "manual-token"));
+    public void ingestOwnPublication(long accountId, OwnPublicationRequest request) {
+        OwnSocialAccount account = repository.findOwnAccount(accountId, request.network(), request.profileHandle())
+                .orElseGet(() -> repository.upsertOwnAccount(accountId, request.network(), request.profileHandle(), "manual-token"));
         repository.saveOwnPublication(
                 account.id(),
                 request.externalId().trim(),
@@ -62,16 +61,16 @@ public class ContentBenchmarkService {
         );
     }
 
-    public ContentFormatBenchmarkReport report(Integer periodDays) {
+    public ContentFormatBenchmarkReport report(long accountId, Integer periodDays) {
         int days = normalizePeriod(periodDays);
         OffsetDateTime since = OffsetDateTime.now().minusDays(days);
         List<BenchmarkPublication> competitors = repository.competitorPublications(since);
-        List<BenchmarkPublication> own = repository.ownPublications(DEFAULT_ACCOUNT_ID, since);
+        List<BenchmarkPublication> own = repository.ownPublications(accountId, since);
         return new ContentFormatBenchmarkReport(
                 days,
                 formatItems(competitors, own),
                 profileItems(competitors),
-                repository.ownAccounts(DEFAULT_ACCOUNT_ID)
+                repository.ownAccounts(accountId)
         );
     }
 

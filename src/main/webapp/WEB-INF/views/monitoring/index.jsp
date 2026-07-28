@@ -10,6 +10,7 @@
 </head>
 <body>
 <main class="shell">
+    <%@ include file="/WEB-INF/views/fragments/auth-nav.jsp" %>
     <section class="page-heading" aria-labelledby="page-title">
         <p class="eyebrow">Monitoramento</p>
         <h1 id="page-title">Posts e stories capturados</h1>

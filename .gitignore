@@ -4,3 +4,4 @@ data/
 
 /.idea/
 .local-secrets/
+/CHAVES_META_API_IGNORE
