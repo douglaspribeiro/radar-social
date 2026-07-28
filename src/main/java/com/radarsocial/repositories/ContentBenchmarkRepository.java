@@ -79,6 +79,12 @@ public class ContentBenchmarkRepository {
                         values (
                             :ownAccountId, :externalId, :type, :text, :metadataJson, :publishedAt
                         )
+                        on duplicate key update
+                            publication_type = values(publication_type),
+                            text = values(text),
+                            metadata_json = values(metadata_json),
+                            published_at = values(published_at),
+                            captured_at = current_timestamp
                         """)
                 .param("ownAccountId", ownAccountId)
                 .param("externalId", externalId)
@@ -86,6 +92,20 @@ public class ContentBenchmarkRepository {
                 .param("text", text)
                 .param("metadataJson", metadataJson)
                 .param("publishedAt", publishedAt)
+                .update();
+    }
+
+    public void updateInstagramSync(long ownAccountId, String instagramUserId, String error) {
+        jdbcClient.sql("""
+                        update own_social_accounts
+                        set instagram_user_id = coalesce(:instagramUserId, instagram_user_id),
+                            last_synced_at = current_timestamp,
+                            sync_error = :error
+                        where id = :id
+                        """)
+                .param("instagramUserId", instagramUserId)
+                .param("error", error)
+                .param("id", ownAccountId)
                 .update();
     }
 
@@ -134,6 +154,7 @@ public class ContentBenchmarkRepository {
                 SocialNetwork.valueOf(rs.getString("network")),
                 rs.getString("profile_handle"),
                 rs.getString("access_token"),
+                rs.getString("instagram_user_id"),
                 rs.getBoolean("active"),
                 rs.getObject("connected_at", OffsetDateTime.class)
         );

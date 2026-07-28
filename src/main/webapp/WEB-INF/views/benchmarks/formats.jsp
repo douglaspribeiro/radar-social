@@ -17,25 +17,21 @@
     </section>
 
     <section class="settings-panel" aria-label="Conta própria">
-        <form id="own-account-form" class="form-grid">
-            <label>
-                Rede
-                <select name="network">
-                    <c:forEach items="${networks}" var="network">
-                        <option value="${network}"><c:out value="${network}"/></option>
-                    </c:forEach>
-                </select>
-            </label>
-            <label>
-                Handle
-                <input name="profileHandle" required>
-            </label>
-            <label>
-                OAuth access token
-                <input name="accessToken" required>
-            </label>
-            <button class="button button-primary" type="submit">Conectar conta</button>
-        </form>
+        <p>Vincule sua conta profissional do Instagram pela autorização oficial da Meta. O token não é exibido nem informado manualmente.</p>
+        <c:choose>
+            <c:when test="${instagramConfigured}">
+                <div class="actions">
+                    <a class="button button-primary" href="/instagram/connect">Vincular conta Instagram</a>
+                    <button class="button" id="sync-instagram" type="button">Sincronizar agora</button>
+                </div>
+            </c:when>
+            <c:otherwise>
+                <p class="empty-state">Configure INSTAGRAM_APP_ID, INSTAGRAM_APP_SECRET e INSTAGRAM_TOKEN_ENCRYPTION_KEY para habilitar o vínculo.</p>
+            </c:otherwise>
+        </c:choose>
+        <c:if test="${param.instagram == 'connected'}"><p class="tag">Conta conectada e sincronização inicial concluída. Confira abaixo os posts e métricas importados.</p></c:if>
+        <c:if test="${param.instagram == 'cancelled'}"><p class="empty-state">A autorização do Instagram foi cancelada.</p></c:if>
+        <c:if test="${param.instagram == 'error'}"><p class="empty-state">Não foi possível concluir o vínculo. Inicie novamente pelo mesmo endereço HTTPS configurado na Meta.</p></c:if>
     </section>
 
     <section class="feed" aria-label="Comparativo por formato">
@@ -80,14 +76,20 @@
     </section>
 </main>
 <script>
-    document.getElementById('own-account-form').addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const data = Object.fromEntries(new FormData(event.currentTarget).entries());
-        await fetch('/api/benchmarks/formats/own-account', {
+    document.getElementById('sync-instagram')?.addEventListener('click', async () => {
+        const response = await fetch('/api/benchmarks/formats/sync', {
             method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify(data)
         });
+        if (!response.ok) {
+            alert('Não foi possível sincronizar a conta Instagram. Consulte o log do servidor.');
+            return;
+        }
+        const result = await response.json();
+        if (result.failedProfiles?.length) {
+            alert(`Sincronização concluída com falha em: ${result.failedProfiles.join(', ')}.`);
+        } else {
+            alert(`Sincronização concluída: ${result.publications} posts e ${result.stories} stories importados.`);
+        }
         window.location.reload();
     });
 </script>

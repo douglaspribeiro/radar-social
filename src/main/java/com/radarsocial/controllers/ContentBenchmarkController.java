@@ -1,8 +1,10 @@
 package com.radarsocial.controllers;
 
 import com.radarsocial.models.OwnPublicationRequest;
-import com.radarsocial.models.OwnSocialAccountRequest;
 import com.radarsocial.models.PublicationType;
+import com.radarsocial.services.InstagramOAuthService;
+import com.radarsocial.services.InstagramSyncService;
+import jakarta.servlet.http.HttpSession;
 import com.radarsocial.models.SocialNetwork;
 import com.radarsocial.services.ContentBenchmarkService;
 import jakarta.validation.Valid;
@@ -13,14 +15,23 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Controller
 public class ContentBenchmarkController {
 
-    private final ContentBenchmarkService service;
+    private static final Logger log = LoggerFactory.getLogger(ContentBenchmarkController.class);
 
-    public ContentBenchmarkController(ContentBenchmarkService service) {
+    private final ContentBenchmarkService service;
+    private final InstagramOAuthService instagramOAuthService;
+    private final InstagramSyncService instagramSyncService;
+
+    public ContentBenchmarkController(ContentBenchmarkService service, InstagramOAuthService instagramOAuthService,
+                                      InstagramSyncService instagramSyncService) {
         this.service = service;
+        this.instagramOAuthService = instagramOAuthService;
+        this.instagramSyncService = instagramSyncService;
     }
 
     @GetMapping("/benchmarks/formats")
@@ -29,6 +40,7 @@ public class ContentBenchmarkController {
         model.addAttribute("periodDays", periodDays);
         model.addAttribute("networks", SocialNetwork.values());
         model.addAttribute("types", PublicationType.values());
+        model.addAttribute("instagramConfigured", instagramOAuthService.configured());
         return "benchmarks/formats";
     }
 
@@ -38,10 +50,36 @@ public class ContentBenchmarkController {
         return service.report(periodDays);
     }
 
-    @PostMapping("/api/benchmarks/formats/own-account")
+    @GetMapping("/instagram/connect")
+    public String connectInstagram(HttpSession session) {
+        return "redirect:" + instagramOAuthService.authorizationUrl(session);
+    }
+
+    @GetMapping("/oauth/instagram/callback")
+    public String instagramCallback(
+            @RequestParam(required = false) String code,
+            @RequestParam(required = false) String state,
+            @RequestParam(required = false, name = "error_description") String error,
+            HttpSession session
+    ) {
+        if (error != null || code == null) return "redirect:/benchmarks/formats?instagram=cancelled";
+        try {
+            instagramOAuthService.complete(code, state, session);
+            log.info("Instagram OAuth concluido e sincronizacao inicial solicitada");
+            return "redirect:/benchmarks/formats?instagram=connected";
+        } catch (RuntimeException exception) {
+            log.warn("Falha ao concluir OAuth do Instagram: {}", exception.getMessage());
+            return "redirect:/benchmarks/formats?instagram=error";
+        }
+    }
+
+    @PostMapping("/api/benchmarks/formats/sync")
     @ResponseBody
-    public Object connectOwnAccount(@Valid @RequestBody OwnSocialAccountRequest request) {
-        return service.connectOwnAccount(request);
+    public Object syncInstagram() {
+        var result = instagramSyncService.syncAll();
+        log.info("Sincronizacao manual do Instagram concluida: posts={}, stories={}, falhas={}",
+                result.publications(), result.stories(), result.failedProfiles().size());
+        return result;
     }
 
     @PostMapping("/api/benchmarks/formats/own-publications")

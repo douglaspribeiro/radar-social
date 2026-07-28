@@ -14,7 +14,7 @@ alter table social_comments
     add column processing_status varchar(20) not null default 'PENDING';
 
 alter table social_comments
-    add column sentiment_processed_at timestamp with time zone;
+    add column sentiment_processed_at timestamp;
 
 create index idx_social_comments_sentiment
     on social_comments (sentiment, captured_at desc);

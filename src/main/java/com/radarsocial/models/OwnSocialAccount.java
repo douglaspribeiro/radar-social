@@ -8,6 +8,7 @@ public record OwnSocialAccount(
         SocialNetwork network,
         String profileHandle,
         String accessToken,
+        String instagramUserId,
         boolean active,
         OffsetDateTime connectedAt
 ) {

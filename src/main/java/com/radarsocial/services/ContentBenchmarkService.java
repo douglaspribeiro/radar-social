@@ -9,6 +9,7 @@ import com.radarsocial.models.OwnSocialAccount;
 import com.radarsocial.models.OwnSocialAccountRequest;
 import com.radarsocial.models.ProfileFormatBenchmarkItem;
 import com.radarsocial.models.PublicationType;
+import com.radarsocial.models.SocialNetwork;
 import com.radarsocial.repositories.ContentBenchmarkRepository;
 import org.springframework.stereotype.Service;
 
@@ -37,12 +38,15 @@ public class ContentBenchmarkService {
     }
 
     public OwnSocialAccount connectOwnAccount(OwnSocialAccountRequest request) {
-        return repository.upsertOwnAccount(
-                DEFAULT_ACCOUNT_ID,
-                request.network(),
-                request.profileHandle(),
-                request.accessToken().trim()
-        );
+        return connectOwnAccount(request.network(), request.profileHandle(), request.accessToken().trim());
+    }
+
+    public OwnSocialAccount connectOwnAccount(SocialNetwork network, String profileHandle, String encryptedAccessToken) {
+        return repository.upsertOwnAccount(DEFAULT_ACCOUNT_ID, network, profileHandle, encryptedAccessToken);
+    }
+
+    public void updateInstagramUserId(long ownAccountId, String instagramUserId) {
+        repository.updateInstagramSync(ownAccountId, instagramUserId, null);
     }
 
     public void ingestOwnPublication(OwnPublicationRequest request) {

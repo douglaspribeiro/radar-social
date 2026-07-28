@@ -1,0 +1,8 @@
+.git
+.mvn
+.idea
+.vscode
+target
+data
+*.log
+*.iml

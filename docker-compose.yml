@@ -1,0 +1,46 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-radar_social}
+      MYSQL_USER: ${MYSQL_USER:-radar_social}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-radar_social}
+      TZ: ${MYSQL_TZ:-America/Sao_Paulo}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=-03:00
+    ports:
+      - "${MYSQL_PORT:-3308}:3306"
+    volumes:
+      - radar-social-mysql-data:/var/lib/mysql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  radar-social:
+    build:
+      context: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-docker}
+      SERVER_PORT: ${SERVER_PORT:-8080}
+      MYSQL_URL: ${MYSQL_URL:-jdbc:mysql://mysql:3306/radar_social?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&cachePrepStmts=true&prepStmtCacheSize=250&prepStmtCacheSqlLimit=2048&serverTimezone=America/Sao_Paulo}
+      MYSQL_USER: ${MYSQL_USER:-radar_social}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-radar_social}
+    ports:
+      - "${RADAR_SOCIAL_PORT:-8080}:8080"
+    restart: unless-stopped
+
+volumes:
+  radar-social-mysql-data:

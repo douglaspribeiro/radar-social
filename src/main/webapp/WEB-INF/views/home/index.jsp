@@ -16,7 +16,7 @@
         <p class="summary"><c:out value="${status.summary()}"/></p>
         <div class="actions">
             <a class="button button-primary" href="/health">Ver health</a>
-            <a class="button button-secondary" href="https://localhost:8080" aria-disabled="true">Configurar monitoramento</a>
+            <a class="button button-secondary" href="/monitoring" aria-disabled="true">Configurar monitoramento</a>
         </div>
     </section>
 

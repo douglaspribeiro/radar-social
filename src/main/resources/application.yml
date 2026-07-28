@@ -6,10 +6,10 @@ spring:
       prefix: /WEB-INF/views/
       suffix: .jsp
   datasource:
-    url: jdbc:h2:file:./data/radar-social;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
-    username: sa
-    password:
-    driver-class-name: org.h2.Driver
+    url: ${MYSQL_URL:jdbc:mysql://127.0.0.1:3308/radar_social?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&cachePrepStmts=true&prepStmtCacheSize=250&prepStmtCacheSqlLimit=2048&serverTimezone=America/Sao_Paulo}
+    username: ${MYSQL_USER:radar_social}
+    password: ${MYSQL_PASSWORD:radar_social}
+    driver-class-name: com.mysql.cj.jdbc.Driver
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -23,4 +23,7 @@ spring:
     activate:
       on-profile: test
   datasource:
-    url: jdbc:h2:mem:radar_social_${random.uuid};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    url: ${MYSQL_TEST_URL:${MYSQL_URL:jdbc:mysql://127.0.0.1:3308/radar_social_test?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&cachePrepStmts=true&prepStmtCacheSize=250&prepStmtCacheSqlLimit=2048&serverTimezone=America/Sao_Paulo}}
+    username: ${MYSQL_TEST_USER:${MYSQL_USER:radar_social}}
+    password: ${MYSQL_TEST_PASSWORD:${MYSQL_PASSWORD:radar_social}}
+    driver-class-name: com.mysql.cj.jdbc.Driver
